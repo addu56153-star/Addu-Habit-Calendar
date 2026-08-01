@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <title>Addu Habit Calendar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #eeeeee;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: white;
+    }
+
+    .topbar {
+      background: #111;
+      color: white;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title-box h1 {
+      font-size: 21px;
+    }
+
+    .title-box p {
+      font-size: 14px;
+      margin-top: 2px;
+      color: #dddddd;
+    }
+
+    .menu {
+      font-size: 27px;
+    }
+
+    .welcome {
+      padding: 14px 16px;
+      font-weight: bold;
+      font-size: 17px;
+      background: #f7f7f7;
+    }
+
+    .monthbar {
+      display: grid;
+      grid-template-columns: 55px 1fr 55px;
+      align-items: center;
+      padding: 14px 10px;
+      background: #e7e1e7;
+    }
+
+    .monthbar button {
+      border: 0;
+      background: transparent;
+      font-size: 34px;
+      cursor: pointer;
+      color: #666;
+    }
+
+    #monthYear {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #666;
+      color: white;
+      text-align: center;
+      padding: 8px 0;
+      font-size: 17px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .empty {
+      height: 48px;
+    }
+
+    .day {
+      height: 48px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      cursor: pointer;
+      background: #e9e3e5;
+      color: #444;
+      user-select: none;
+    }
+
+    .day.yes {
+      background: #08b70e;
+      color: white;
+    }
+
+    .day.no {
+      background: #d40016;
+      color: white;
+    }
+
+    .day.partial {
+      background: #ff6a00;
+      color: white;
+    }
+
+    .day.note {
+      background: #ffe600;
+      color: #333;
+    }
+
+    .day.today {
+      outline: 3px solid #ffd400;
+      font-weight: bold;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 22px 8px;
+    }
+
+    .summary-box {
+      border-radius: 10px;
+      padding: 10px 2px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 3px;
+    }
+
+    .sum-yes {
+      background: #08b70e;
+      color: white;
+    }
+
+    .sum-partial {
+      background: #ff6a00;
+      color: white;
+    }
+
+    .sum-no {
+      background: #d40016;
+      color: white;
+    }
+
+    .sum-blank {
+      background: #e9e3e5;
+      color: #444;
+    }
+
+    .sum-note {
+      background: #ffe600;
+      color: #333;
+    }
+
+    .instruction {
+      text-align: center;
+      color: #777;
+      padding: 8px 20px 25px;
+      font-size: 14px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      padding: 20px;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .sheet h2 {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .status-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .status-buttons button {
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-yes {
+      background: #08b70e;
+      color: white;
+    }
+
+    .btn-no {
+      background: #d40016;
+      color: white;
+    }
+
+    .btn-partial {
+      background: #ff6a00;
+      color: white;
+    }
+
+    .btn-note {
+      background: #ffe600;
+    }
+
+    .btn-clear {
+      background: #ddd;
+      grid-column: 1 / -1;
+    }
+
+    .close {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #222;
+      color: white;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <header class="topbar">
+      <div class="title-box">
+        <h1>Addu Habit Calendar</h1>
+        <p>Stay consistent every day</p>
+      </div>
+      <div class="menu">☰</div>
+    </header>
+
+    <div class="welcome" id="welcomeText">
+      👋 Welcome, Addu!
+    </div>
+
+    <div class="monthbar">
+      <button id="prevMonth">‹</button>
+      <div id="monthYear"></div>
+      <button id="nextMonth">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div>Su</div>
+      <div>Mo</div>
+      <div>Tu</div>
+      <div>We</div>
+      <div>Th</div>
+      <div>Fr</div>
+      <div>Sa</div>
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <div class="summary">
+      <div class="summary-box sum-yes">
+        <strong id="yesCount">0</strong>
+        Yes
+      </div>
+
+      <div class="summary-box sum-partial">
+        <strong id="partialCount">0</strong>
+        Part
+      </div>
+
+      <div class="summary-box sum-no">
+        <strong id="noCount">0</strong>
+        No
+      </div>
+
+      <div class="summary-box sum-blank">
+        <strong id="blankCount">0</strong>
+        Blank
+      </div>
+
+      <div class="summary-box sum-note">
+        <strong id="noteCount">0</strong>
+        Notes
+      </div>
+    </div>
+
+    <div class="instruction">
+      Kisi bhi date par tap karke Yes, No, Partial, Note ya Blank select karo.
+    </div>
+
+  </div>
+
+  <div class="modal" id="statusModal">
+    <div class="sheet">
+      <h2 id="selectedDateText">Select Status</h2>
+
+      <div class="status-buttons">
+        <button class="btn-yes" onclick="setStatus('yes')">✓ Yes</button>
+        <button class="btn-no" onclick="setStatus('no')">✕ No</button>
+        <button class="btn-partial" onclick="setStatus('partial')">◐ Partial</button>
+        <button class="btn-note" onclick="setStatus('note')">📝 Note</button>
+        <button class="btn-clear" onclick="setStatus('blank')">Clear / Blank</button>
+      </div>
+
+      <button class="close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const calendar = document.getElementById("calendar");
+    const monthYear = document.getElementById("monthYear");
+    const modal = document.getElementById("statusModal");
+    const selectedDateText = document.getElementById("selectedDateText");
+
+    let currentDate = new Date();
+    let selectedDay = null;
+
+    function storageKey(year, month) {
+      return `addu-calendar-${year}-${month}`;
+    }
+
+    function getMonthData(year, month) {
+      return JSON.parse(localStorage.getItem(storageKey(year, month))) || {};
+    }
+
+    function saveMonthData(year, month, data) {
+      localStorage.setItem(storageKey(year, month), JSON.stringify(data));
+    }
+
+    function renderCalendar() {
+      calendar.innerHTML = "";
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      monthYear.textContent = currentDate.toLocaleString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const data = getMonthData(year, month);
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        calendar.appendChild(empty);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const box = document.createElement("div");
+        box.className = "day";
+        box.textContent = day;
+
+        const status = data[day] || "blank";
+
+        if (status !== "blank") {
+          box.classList.add(status);
+        }
+
+        const today = new Date();
+
+        if (
+          day === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+        ) {
+          box.classList.add("today");
+        }
+
+        box.addEventListener("click", () => {
+          selectedDay = day;
+          selectedDateText.textContent =
+            `${day} ${monthYear.textContent}`;
+          modal.classList.add("show");
+        });
+
+        calendar.appendChild(box);
+      }
+
+      updateSummary(totalDays, data);
+    }
+
+    function setStatus(status) {
+      if (selectedDay === null) return;
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const data = getMonthData(year, month);
+
+      if (status === "blank") {
+        delete data[selectedDay];
+      } else {
+        data[selectedDay] = status;
+      }
+
+      saveMonthData(year, month, data);
+      closeModal();
+      renderCalendar();
+    }
+
+    function updateSummary(totalDays, data) {
+      let yes = 0;
+      let no = 0;
+      let partial = 0;
+      let note = 0;
+
+      Object.values(data).forEach(status => {
+        if (status === "yes") yes++;
+        if (status === "no") no++;
+        if (status === "partial") partial++;
+        if (status === "note") note++;
+      });
+
+      const blank = totalDays - yes - no - partial - note;
+
+      document.getElementById("yesCount").textContent = yes;
+      document.getElementById("noCount").textContent = no;
+      document.getElementById("partialCount").textContent = partial;
+      document.getElementById("noteCount").textContent = note;
+      document.getElementById("blankCount").textContent = blank;
+    }
+
+    function closeModal() {
+      modal.classList.remove("show");
+      selectedDay = null;
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    renderCalendar();
+  </script>
+
+</body>
+</html>
