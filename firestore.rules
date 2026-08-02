@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){ return request.auth != null; }
+    function owner(userId){ return signedIn() && request.auth.uid == userId; }
+    function admin(){ return signedIn() && request.auth.token.email == "addu56153@gmail.com"; }
+    match /users/{userId} {
+      allow create: if owner(userId);
+      allow read, update: if owner(userId) || admin();
+      allow delete: if admin();
+      match /months/{monthId} { allow read, write: if owner(userId) || admin(); }
+    }
+  }
+}

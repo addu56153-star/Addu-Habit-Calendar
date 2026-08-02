@@ -1,1 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Addu Calendar">
+<title>Addu Habit Calendar</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="loading" class="loading"><img src="./assets/logo.png" alt="Addu Habit Calendar"><div class="spinner"></div></div>
 
+<main id="authScreen" class="auth-screen hidden">
+  <section class="auth-card">
+    <img class="auth-logo" src="./assets/logo.png" alt="Addu Habit Calendar">
+    <div id="loginPanel">
+      <h1>Welcome Back</h1><p class="muted">Login to continue</p>
+      <form id="loginForm">
+        <label>Email</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="name@email.com">
+        <label>Password</label><input id="loginPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••">
+        <button class="primary" type="submit">Login</button>
+      </form>
+      <button id="googleBtn" class="google" type="button">G&nbsp;&nbsp;Continue with Google</button>
+      <button id="forgotBtn" class="text-btn" type="button">Forgot password?</button>
+      <p class="switch">New user? <button id="toSignup" class="link" type="button">Create account</button></p>
+    </div>
+    <div id="signupPanel" class="hidden">
+      <h1>Create Account</h1><p class="muted">Start your habit calendar</p>
+      <form id="signupForm">
+        <label>Full name</label><input id="signupName" type="text" required maxlength="50" autocomplete="name" placeholder="Amol Patil">
+        <label>Email</label><input id="signupEmail" type="email" required autocomplete="email" placeholder="name@email.com">
+        <label>Password</label><input id="signupPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters">
+        <button class="primary" type="submit">Create account</button>
+      </form>
+      <p class="switch">Already registered? <button id="toLogin" class="link" type="button">Login</button></p>
+    </div>
+    <p id="authMessage" class="message"></p>
+  </section>
+</main>
+
+<main id="appScreen" class="app hidden">
+  <header class="topbar">
+    <div><h1>Addu Habit Calendar</h1><p id="welcome">👋 Welcome!</p></div>
+    <button id="menuBtn" class="menu-btn" type="button">☰</button>
+  </header>
+
+  <aside id="drawer" class="drawer">
+    <div class="profile"><img src="./assets/icon-192.png" alt=""><div><strong id="profileName">User</strong><small id="profileEmail"></small></div></div>
+    <button id="calendarNav">📅 Calendar</button>
+    <button id="adminNav" class="hidden">👑 Admin Users</button>
+    <button id="installBtn" class="hidden">📱 Install App</button>
+    <button id="logoutBtn" class="logout">🚪 Logout</button>
+  </aside>
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <section id="calendarView">
+    <div class="monthbar"><button id="prevMonth">‹</button><div id="monthYear"></div><button id="nextMonth">›</button></div>
+    <div class="weekdays"><div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div></div>
+    <div id="calendar" class="calendar"></div>
+    <div class="summary">
+      <div class="box yes"><strong id="yesCount">0</strong><span>Yes</span></div>
+      <div class="box partial"><strong id="partialCount">0</strong><span>Part</span></div>
+      <div class="box no"><strong id="noCount">0</strong><span>No</span></div>
+      <div class="box blank"><strong id="blankCount">0</strong><span>Blank</span></div>
+      <div class="box note"><strong id="noteCount">0</strong><span>Notes</span></div>
+    </div>
+    <p id="syncStatus" class="sync">Cloud sync ready</p>
+  </section>
+
+  <section id="adminView" class="hidden">
+    <div class="admin-head"><div><h2>👑 Admin Dashboard</h2><p>Registered users</p></div><div class="total"><strong id="totalUsers">0</strong><span>Total</span></div></div>
+    <div id="usersList" class="users"></div>
+  </section>
+</main>
+
+<div id="statusModal" class="modal">
+  <div class="sheet"><div class="handle"></div><h2 id="selectedDate">Select Status</h2>
+    <div class="status-grid">
+      <button data-status="yes" class="yes">✓ Yes</button><button data-status="no" class="no">✕ No</button>
+      <button data-status="partial" class="partial">◐ Partial</button><button data-status="note" class="note">📝 Notes</button>
+      <button data-status="blank" class="blank clear">Clear / Blank</button>
+    </div>
+    <button id="closeModal" class="close">Close</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
